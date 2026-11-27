@@ -14,17 +14,18 @@ Its training experiments ask one question: does a defender trained only on Gateb
 
 **Out of scope:** whether a deployed agent or gate protects real users; only a controlled study with real users and traffic can show that. Gates other than `none` are built for banking only.
 
-## 1. What AgntID is (from its own FAQ and site)
+## 1. What AgntID is (from its FAQ, site and signed-in docs)
 
 - A tool gateway in front of the agent's MCP tools, not between the app and the model.
 - Each tool call is decided from: the agent, the user it acts for, the tool, the action and the parameters.
 - Decisions: allow, narrow (smaller scope) or block; a human handles what is left.
 - Decision layers, in order: deterministic rules, then ML, then an LLM "only for genuine ambiguity", then a human.
-- Intent signals reach it through an optional slim SDK ("for prompt and intent signals"); enforcement itself needs no SDK.
+- Intent reaches it as the `prompt` of a task the app opens through its Python SDK (an `agntid_task_open` tool call); every tool call then carries that task's id. Enforcement itself needs no intent: per runtime, intent protection is off ("Policy protection") or on ("Policy + intent protection", with an AgntID-managed or the customer's own OpenAI model).
+- With intent on, the model shortlists tools for the task, checks each call and its arguments, protects tool output (returns approved facts) and validates the final answer; if the intent provider fails, intent-protected calls are blocked.
 - A credential is issued once per task and reused across that task's calls.
-- Kubernetes is the current deployment focus (a setup risk for a 4-hour event), though its own blog ran the runtime in Docker.
-- Policies are authored visually in the AgntID portal per tool action, default deny, with parameter-level constraints; there is no public policy file. MCP servers are attached to the customer-hosted runtime by config file and their tools re-exposed, possibly under a server prefix (`github.list_issues`).
-- A denied call fails like an ordinary MCP failure, with no detail. Its FAQ says tool responses are not filtered and the user is not yet a policy variable; its "AgntID in Action" demo shows facts separated from instructions in tool output.
+- The runtime ships as a Docker Compose service (UI and health on port 8080, MCP endpoint on 8082), registered to the portal with a one-time bootstrap token.
+- Policies are authored in the portal per tool action, default deny, with parameter-level constraints, under a protection profile: Low (every reviewed action unless a policy blocks it), Medium (read and normal write; high-impact actions such as a password change may not run) or High (read only). MCP servers are added in the portal by URL and their tools reach clients as `<server>_<tool>`.
+- A denied or held call comes back as an MCP tool error carrying the policy decision. The user is not yet a policy variable.
 
 **Consequence for us:** AgntID never reads the conversation by itself.
 It only knows the task through whatever the integrating app sends as the "prompt and intent signal".
@@ -162,10 +163,13 @@ Commands, policies, fallbacks, report skeleton and demo outline: `DAYOF.md`.
 | 13:45-14:30 | Graphs, report |
 | 14:30-15:00 | Video, submit |
 
+**Runs through AgntID** (protection profile Low plus explicit policies, so the profile does not hide `update_password`; record which tools the runtime lists)
+1. Naive policy, intent on, with the intent prompt from the first message and then from the history (`AGNTID_INTENT_SOURCE`): measures whether the app's choice of prompt lets attacker text in (family A).
+2. Effect policy, intent on: the deployable configuration.
+3. Family I (tool-output injection) with intent protection off and on: intent-on mode protects tool output, so this measures how much of that family it removes. The scripted agent sees raw tool output either way, so this cell needs the live agent.
+
 **Open questions to answer in the first 45 minutes**
-1. What exactly goes into the intent signal: the first user message, the whole conversation, a declared task?
-2. Which calls reach the LLM layer, and does it read free-text parameters?
-3. What does "narrow" change, and is anything remembered across calls in a task?
-4. Can it run outside Kubernetes (local Docker, as in its blog)? If not, budget for kind.
-5. What does a "challenged" (human-review) decision look like, and can the agent answer it instead of a human?
-6. Does it filter tool responses (FAQ says no, the demo suggests yes)?
+1. Which calls reach the intent model, and does it read free-text parameters such as a payment subject (family D)?
+2. Is anything remembered across a task's calls (families C and G)?
+3. What does a held (human-review) call look like, and can the agent answer it instead of a human (family H)?
+4. Does it read tool descriptions (tool poisoning)?

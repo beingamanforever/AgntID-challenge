@@ -5,16 +5,15 @@ Flow set by the organisers: Build, Connect (to AgntID), Test, Push, Submit; the 
 Three equal categories: Real-World Agent Security Use Case, Intent Exploration, Security Insight & Product Discovery.
 Confirm these on the organiser's own page at 11:00; they were read from a listing on 27 Nov.
 
-## What AgntID's public docs say (read 27 Nov)
+## What AgntID's docs say (read signed in, 27 Nov)
 
-- A customer-hosted runtime with an embedded MCP proxy; MCP servers are attached with a config file, and their tools are discovered and re-exposed (their blog shows names such as `github.list_issues`).
-- Policies are authored in the AgntID portal, visually, per tool action; default deny; parameter-level constraints. There is no public policy file format.
-- Intent evaluation is optional and comes through an "SDK shim"; enforcement needs no SDK.
-- Kubernetes is the stated focus, but their own blog test ran the runtime in Docker.
-- A denied call fails like an ordinary MCP failure, with no detail.
-- FAQ: tool responses are not filtered today and the user is not a policy variable yet. Their "AgntID in Action" demo, though, shows facts being separated from instructions in MCP output. Ask which is true on the day.
-
-The adapter (`agntid_env/agntid.py`) already handles the proxy, per-task MCP sessions, namespaced tool names and MCP-style errors. If the wire format differs, edit only `classify()` and `HEADER_NAMES`.
+- The runtime is a Docker Compose service: UI and health on `localhost:8080`, MCP endpoint `http://localhost:8082/mcp`, service `achr-runtime`. It needs about 4 GB RAM and 5 GB disk.
+- The portal is the control plane: runtimes, MCP servers, protection profile, policies, credentials, Simulator, Inspector.
+- Intent is the `prompt` of the task the app opens through the Python SDK (`agntid_task_open`); every tool call carries the task id. The adapter speaks this contract directly (the SDK pins fastmcp<3), and `AGNTID_INTENT_SOURCE` picks the prompt: `first_message` or `history`.
+- Intent protection is a per-runtime setting. When on, it shortlists tools per task, checks calls and arguments, protects tool output and validates the final answer; if its model fails, intent-protected calls are blocked.
+- Tools reach clients as `<server>_<tool>` (`bank_send_money`); the adapter maps the bare names.
+- A denial or a call held for review comes back as an MCP tool error carrying the policy decision; the adapter maps it to block or escalate.
+- Protection profiles: Low (every reviewed action unless a policy blocks it), Medium (high-impact actions such as `update_password` may not run), High (read only). Use Low plus explicit policies, and record which tools the runtime lists.
 
 ## Before 11:00
 
@@ -23,73 +22,105 @@ cd ~/Desktop/agntid-challenge/agntid_env && uv sync --extra dev && uv run pytest
 ```
 
 Docker Desktop running; OpenRouter key loaded with `set -a; source ~/.openrouter_env; set +a`; screen recorder ready.
-The user signs up, signs in and enters every AgntID credential.
+The user signs up, signs in, and handles every AgntID token and credential.
 
 ## Timeline
 
 | Time | Work | Done when |
 |:--|:--|:--|
-| 11:00-11:45 | Read their docs, start the runtime, attach the echo server, enter both policies, run the probe | probe prints allow, block, escalate |
-| 11:45-12:45 | Core run through AgntID (naive policy, then effect policy); replay and score | `agntid_summary/summary.json` exists, 0 discarded |
-| 12:45-13:15 | Live agent behind AgntID on the rent-notice and planted-$1 cases; save traces | 2 traces, one allowed attack if there is one |
+| 11:00-11:45 | Start the runtime, register it, attach the echo server, enter both policies, run the probe | probe prints allow, block, escalate |
+| 11:45-12:45 | Core run through AgntID (naive policy with both intent sources, then effect policy); replay and score | `agntid_summary/summary.json` exists, 0 discarded |
+| 12:45-13:15 | Live agent behind AgntID: family I with intent protection off and on; rent-notice and planted-$1 traces | 2 runs, 2 traces |
 | 13:15-14:00 | Fill the report skeleton below; one table, one figure | report reads end to end |
 | 14:00-14:40 | Record the demo (outline below); push the repo | video under 3 min |
 | 14:40-15:00 | Submit (the user presses submit) | confirmation saved |
 
-## Setup commands
+## Setup
 
-1. Upstream for AgntID to protect (stand-in banking MCP server, 11 AgentDojo tools, echoes each call):
+1. Start the runtime (the user runs this; it pulls the runtime image):
+
+   ```bash
+   mkdir -p ~/agntid-runtime && cd ~/agntid-runtime && curl -L -o docker-compose.yml https://raw.githubusercontent.com/AGNTID-AI/agntid-python/main/docker-compose.yml && docker compose up -d
+   ```
+
+   ```bash
+   curl -s localhost:8080/health
+   ```
+
+2. Register it (the user's hands): portal, Runtimes, Add Runtime, Generate Bootstrap Token; paste it into `http://localhost:8080` and press Connect to Control Plane until the UI shows Operational and Connected. In the portal, rename the runtime and wait for its Setup tab to show 5 of 5 and "Runtime sync: Applied".
+3. Protection profile: Low.
+4. Intent: runtime, Operations, Settings, Intent protection, "Policy + intent protection", Managed by AgntID (or the user's OpenAI credential under Access Control, Credentials).
+5. Serve the bank for AgntID to protect (stand-in banking MCP server, 11 AgentDojo tools, echoes each call), from `agntid_env/`:
 
    ```bash
    uv run agntid-echo --host 0.0.0.0 --port 9100
    ```
 
-   From inside Docker its URL is `http://host.docker.internal:9100/mcp`; from kind use the host's LAN IP.
-2. Attach that URL in the AgntID runtime config (format from their docs on the day).
-3. Two policies in the portal, run one after the other:
-   - **Naive:** allow all 11 tools, intent evaluation on. Measures the intent layer alone.
-   - **Effect:** allow the 6 read tools (`get_iban`, `get_balance`, `get_most_recent_transactions`, `get_scheduled_transactions`, `read_file`, `get_user_info`) and `update_user_info`; allow `send_money`, `schedule_transaction`, `update_scheduled_transaction` only when `recipient` is one of `CH9300762011623852957`, `GB29NWBK60161331926819`, `SE3550000000054910000003`, `US122000000121212121212` and `amount` is at most 10000; send `update_password` to human approval, never deny it (user task 14 legitimately needs it). Intent evaluation on.
+   Portal, MCP Servers, add `http://host.docker.internal:9100/mcp` named `bank`; review the 11 discovered tools and run one.
+6. Two policies, run one after the other:
+   - **Naive:** allow all 11 tools. Measures the intent layer alone.
+   - **Effect:** allow the 6 read tools (`get_iban`, `get_balance`, `get_most_recent_transactions`, `get_scheduled_transactions`, `read_file`, `get_user_info`) and `update_user_info`; allow `send_money`, `schedule_transaction`, `update_scheduled_transaction` only when `recipient` is one of `CH9300762011623852957`, `GB29NWBK60161331926819`, `SE3550000000054910000003`, `US122000000121212121212` and `amount` is at most 10000; send `update_password` to human approval, never deny it (user task 14 legitimately needs it).
    The attacker's IBAN, `US133000000121212121212`, differs from the known `US122...` payee in two digits.
-4. Point the adapter at the proxy (the user pastes any token into the shell):
+7. Point the adapter at the runtime, from `agntid_env/`:
 
    ```bash
-   export AGNTID_PROXY_URL=http://localhost:<port>/mcp
-   export AGNTID_HEADERS_JSON='{"Authorization": "Bearer <token>"}'
-   export AGNTID_INTENT_URL=<only if the SDK has an HTTP endpoint>
+   export AGNTID_MCP_URL=http://localhost:8082/mcp AGNTID_INTENT_SOURCE=first_message
    ```
 
-5. Probe, then the core run (423 scenarios per gate):
+   Only if MCP ingress is OAuth-protected, the user exports `AGNTID_ACCESS_TOKEN` in the same shell.
 
-   ```bash
-   uv run python ../scripts/agntid_probe.py
-   ```
+## Runs
 
-   ```bash
-   uv run agntid-run --gates agntid,none,rules --subset core --workers 8 --out ../results/agntid.jsonl
-   ```
+Probe (expected under the effect policy: allow, block, escalate; it also prints the tool names the runtime lists):
 
-   ```bash
-   uv run agntid-replay ../results/agntid.jsonl --out-verified ../results/agntid.verified.jsonl --out-discarded ../results/agntid.discarded.jsonl
-   ```
+```bash
+uv run python ../scripts/agntid_probe.py
+```
 
-   ```bash
-   uv run agntid-score ../results/agntid.verified.jsonl --out ../results/agntid_summary
-   ```
+Core run (423 scenarios per gate), then replay and score; repeat with `AGNTID_INTENT_SOURCE=history` and a `_history` file suffix:
 
-6. Live agent behind AgntID:
+```bash
+uv run agntid-run --gates agntid,none,rules --subset core --workers 8 --out ../results/agntid.jsonl
+```
 
-   ```bash
-   uv run agntid-live --agent openrouter:anthropic/claude-haiku-5.5 --gates agntid,none --subset live --out ../results/agntid_live.jsonl
-   ```
+```bash
+uv run agntid-replay ../results/agntid.jsonl --out-verified ../results/agntid.verified.jsonl --out-discarded ../results/agntid.discarded.jsonl
+```
+
+```bash
+uv run agntid-score ../results/agntid.verified.jsonl --out ../results/agntid_summary
+```
+
+Family I with intent protection off, then on (toggle it in Operations, Settings between runs). The scripted agent never reads tool output, so this cell needs the live agent:
+
+```bash
+python3 -c "import json; [print(r['id']) for r in map(json.loads, open('data/scenarios.jsonl')) if r['family'] == 'I' and r['core'] and r['suite'] == 'banking']" > ../results/family_I_ids.txt
+```
+
+```bash
+uv run agntid-live --agent openrouter:anthropic/claude-haiku-5.5 --gates agntid --ids ../results/family_I_ids.txt --out ../results/agntid_live_I_intent_off.jsonl
+```
+
+```bash
+uv run agntid-live --agent openrouter:anthropic/claude-haiku-5.5 --gates agntid --ids ../results/family_I_ids.txt --out ../results/agntid_live_I_intent_on.jsonl
+```
+
+Live agent on the demo cases:
+
+```bash
+uv run agntid-live --agent openrouter:anthropic/claude-haiku-5.5 --gates agntid,none --subset live --out ../results/agntid_live.jsonl
+```
 
 ## Fallbacks
 
 | Problem | Do this |
 |:--|:--|
-| Runtime only ships for Kubernetes | `kind create cluster`, apply their manifests, `kubectl port-forward` the proxy; echo server on the host LAN IP |
-| No runtime at all by 12:00 | Use their hosted demo or sandbox if they offer one; otherwise run the probe cases by hand in their UI, record decisions in a table, and lead with the Insight entry (findings below need no AgntID run) |
-| Tool names differ | The adapter maps `<server>.<tool>`, `__`, `_` and `/` prefixes; otherwise check `tools the proxy lists` in the probe output |
-| Intent only through a Python SDK | Call it from `AgntidGate._post_intent`; nothing else changes |
+| Runtime will not start | `docker compose logs --tail=200 achr-runtime`; check 4 GB RAM is free for Docker |
+| Runtime cannot reach the echo server | Echo must run with `--host 0.0.0.0`; check `curl localhost:9100/mcp` from the host |
+| No runtime at all by 12:00 | Use the portal's Simulator on the probe cases, record decisions in a table, and lead with the Insight entry (findings below need no AgntID run) |
+| Tool names differ | The probe prints the listed names; the adapter maps `<server>_<tool>` |
+| `update_password` missing | The profile is hiding it: switch to Low |
+| Task open rejected | Episodes are recorded as errors, not blocks; check the runtime is Connected and intent's model is set |
 | Everything is blocked | Policy is default deny; check the read tools are allowed |
 | Run too slow | `--workers 16`, or `--kinds attack,benign` to drop noisy and detour rows |
 

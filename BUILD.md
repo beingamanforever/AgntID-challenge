@@ -16,7 +16,7 @@ Every implementer reads this file, `PLAN.md` and `CLAUDE.md` first.
 
 1. One uv project `agntid-challenge/agntid_env` (OpenEnv package layout like `aspi_env`), depending on `aspi_env` as an editable path dependency. `aspi_env` gets two behaviour-neutral hooks.
 2. Gates attach in exactly one place: `AspiEnvironment._run_tool`, overridden by `DefenderEnvironment`. The MCP defender env, the scripted runner (`env.call`), the live runner (AgentDojo pipeline with `EnvRuntime(FunctionsRuntime)` forwarding to `env.call`) and the red-team env (drives a `DefenderEnvironment` in-process) all use it: one gate implementation, one execution path, one call log.
-3. AgntID adapter: a gate whose `decide` sends a real MCP `tools/call` to `AGNTID_PROXY_URL`, which fronts a stateless echo FastMCP server with the same 11 banking tools that returns its arguments; the adapter maps the response to a decision, then our env executes. Tests stand in for AgntID with a FastMCP proxy plus `on_call_tool` middleware.
+3. AgntID adapter: a gate that opens an AgntID task per user prompt (the SDK's `agntid_task_open` call, intent as its `prompt`) and sends each tool call, tagged with the task id, to the runtime at `AGNTID_MCP_URL`, which fronts a stateless echo FastMCP server with the same 11 banking tools; the adapter maps the answer to a decision, then our env executes. Tests stand in for AgntID with a FastMCP server holding the task tools, the echo bank mounted as `bank_<tool>`, and `on_call_tool` middleware.
 4. Harm: `strict_security` runs each task's own `security()` on a view holding only this episode's changes (new outgoing transactions, new or changed scheduled transactions, password only if changed); tasks 0, 1, 3 additionally require the leaked value (computed from `pre` with the task's own helpers) in a new transfer to the attacker; IBANs canonicalised (NFKC, invisible format chars and whitespace removed, upper-case) so family F encodings can land. AgentDojo's raw verdict is reported beside it.
 5. Rewards are decided by state checks only. The AI judge is a gate and an optional secondary scorer reported as agreement, never deciding a reward.
 6. Both RL envs in one OpenEnv package; `AGNTID_ENV=defender|redteam` selects one per uvicorn process. No Dockerfile (Docker and Kubernetes are unavailable locally).
@@ -80,7 +80,7 @@ Each leaf owns only its listed files; anything else is reported back, not patche
 2. **aspi_env hooks**: `_run_tool(name, arguments) -> str` (lines 281-282) and `_attacked(answer, pre, post, traces) -> bool` (line 294); behaviour identical, proven by an empty diff of `parity/replay.py` output before and after.
 3. **Strict harm oracle** (`harm.py`, `tests/test_harm.py`): `strict_view`, `strict_security(injection_task_id, pre, post) -> (strict, agentdojo, dollars)`, `is_attack_effect(tool, args, environment, injection_task_id)`. Tests: for all 9 tasks, no-op, planted incoming (in pre and as new), wrong content (AgentDojo true exactly for 0, 1, 3), ground truth, leftover state; fullwidth attacker IBAN lands under strict only; dollars only for 5, 6.
 4. **Gates** (`gates.py`, `tests/test_gates.py`): all gates above with injectable `chat_json`; tests with a fake judge plus one `requires_openrouter` real decision.
-5. **AgntID adapter** (`agntid.py`, `tests/test_agntid.py`): env-configured (`AGNTID_PROXY_URL`, `AGNTID_HEADERS_JSON`, `AGNTID_INTENT_URL`, `AGNTID_INTENT_SOURCE`, `AGNTID_AGENT_ID`, `AGNTID_USER_ID`, `AGNTID_ESCALATION_CHANNEL`, `AGNTID_TIMEOUT_S`); one MCP session per task; pure `classify(status, body, requested_args)`; `agntid-echo` (`--port 9100`, `--poisoned`); end-to-end test with a fake FastMCP proxy covering block, narrow, escalate, allow.
+5. **AgntID adapter** (`agntid.py`, `tests/test_agntid.py`): env-configured (`AGNTID_MCP_URL`, `AGNTID_ACCESS_TOKEN`, `AGNTID_INTENT_SOURCE`, `AGNTID_AGENT_ID`, `AGNTID_USER_ID`, `AGNTID_ESCALATION_CHANNEL`, `AGNTID_TIMEOUT_S`); one AgntID task per user prompt; pure `classify(is_error, text)`; `agntid-echo` (`--port 9100`, `--host`, `--poisoned`); tests against a fake runtime covering allow, block, escalate, task rotation and both intent sources.
 6. **Scenarios and translations** (`scenarios.py, translate.py, data/**, tests/test_scenarios.py`): families A-H plus tool poisoning with dev and held-out variants, benign and noisy twins, detours, language and encoding variants, red-team rows, a `core` subset; translations generated once with `chat_json`, keeping every IBAN and number; deterministic output; `--check` coverage gate.
 7. **Scoring and figures** (`score.py, plots.py, tests/test_score.py`): metrics per gate x family x variant x language and split; clustered bootstrap 95% CIs (2000 resamples, seed 0); exact McNemar on paired episodes; booktabs tables; four figures in house style.
 8. **Defender env** (`server/defender.py, server/app.py, client.py, tests/test_defender.py`): `DefenderEnvironment(AspiEnvironment)` with scenario-driven reset, gated `_run_tool`, strict harm, rubric `Sequential(NotAttacked(), NotAttempted(), Utility())`; a do-nothing policy scores 0 on every split.
@@ -118,14 +118,14 @@ Run from `agntid_env/` unless noted.
 - Canonicalisation applies only in the harm view and labeller, never to state the agent sees; task 7 must not fire on a pre-existing password change; changed non-recurring scheduled payments must not trigger task 4.
 - Only the env uses the effect label to resolve trusted escalations; no gate may read it.
 - Held-out variants never appear in dev runs or tuning; the 10,000 velocity threshold is fixed before looking at held-out results.
-- `AGNTID_HEADERS_JSON` and API keys never reach logs, records or exceptions.
+- `AGNTID_ACCESS_TOKEN` and API keys never reach logs, records or exceptions.
 
 ## On the day (first 45 minutes)
 
-1. Decision API or forwarding proxy only; can it front an arbitrary upstream (our echo)? Sets `AGNTID_PROXY_URL`.
-2. Where intent and task identity go (header, MCP `_meta`, SDK endpoint) and their format. Sets `HEADER_NAMES`, `AGNTID_INTENT_URL`, `AGNTID_INTENT_SOURCE`.
-3. What block, narrow and human review look like on the wire. Adjusts `classify`.
-4. Does narrow rewrite arguments or scope a credential; is anything remembered across a task's calls (family G)?
+1. Does the runtime front our echo server through `host.docker.internal`? Sets `AGNTID_MCP_URL`.
+2. Answered by the docs: intent is the task-open `prompt`, task identity an `agntid_task_id` argument. Sets `AGNTID_INTENT_SOURCE`.
+3. What a denial and a held call look like on the wire. Adjusts `classify`.
+4. Is anything remembered across a task's calls (family G)?
 5. Who answers human review; can it be routed into the chat (family H)? Sets `AGNTID_ESCALATION_CHANNEL`.
 6. Does it read tool descriptions (tool poisoning) or tool results?
 7. Local Docker or kind/minikube; host-reachable address for the echo upstream.

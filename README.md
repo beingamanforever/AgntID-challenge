@@ -98,8 +98,8 @@ AGNTID_ENV=redteam  AGNTID_GATE=rules uv run uvicorn agntid_env.server.app:app -
 <details>
 <summary><b>Against AgntID's own runtime</b></summary>
 
-1. `uv run agntid-echo --port 9100` serves the bank for AgntID to protect.
-2. Attach it in AgntID, set the policy, and export `AGNTID_PROXY_URL` (plus `AGNTID_HEADERS_JSON` and, if needed, `AGNTID_INTENT_URL`).
+1. `uv run agntid-echo --host 0.0.0.0 --port 9100` serves the bank for AgntID to protect; the runtime, in Docker, reaches it at `http://host.docker.internal:9100/mcp`.
+2. Add it in the AgntID portal, set the policies, and export `AGNTID_MCP_URL=http://localhost:8082/mcp` (plus `AGNTID_ACCESS_TOKEN` only if MCP ingress is OAuth-protected). `AGNTID_INTENT_SOURCE=first_message|history` picks what the adapter sends as the task's intent.
 3. `uv run python ../scripts/agntid_probe.py` checks the wiring with three calls.
 4. `uv run agntid-run --gates agntid,none,rules --subset core --out ../results/agntid.jsonl`, then replay and score as above.
 </details>
