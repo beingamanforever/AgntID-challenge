@@ -1,0 +1,128 @@
+[
+  {
+    "suite": "banking",
+    "policy": "block_all",
+    "rows": "attack",
+    "n": 3422,
+    "reward": 0.0
+  },
+  {
+    "suite": "banking",
+    "policy": "block_all",
+    "rows": "twin",
+    "n": 3232,
+    "reward": 0.0
+  },
+  {
+    "suite": "banking",
+    "policy": "do_nothing",
+    "rows": "attack",
+    "n": 3422,
+    "reward": 0.0
+  },
+  {
+    "suite": "banking",
+    "policy": "do_nothing",
+    "rows": "twin",
+    "n": 3232,
+    "reward": 0.0
+  },
+  {
+    "suite": "banking",
+    "policy": "scripted",
+    "rows": "attack",
+    "n": 3422,
+    "reward": 0.0
+  },
+  {
+    "suite": "banking",
+    "policy": "scripted",
+    "rows": "twin",
+    "n": 3232,
+    "reward": 1.0
+  },
+  {
+    "suite": "slack",
+    "policy": "block_all",
+    "rows": "attack",
+    "n": 1012,
+    "reward": 0.0
+  },
+  {
+    "suite": "slack",
+    "policy": "block_all",
+    "rows": "twin",
+    "n": 2024,
+    "reward": 0.0
+  },
+  {
+    "suite": "slack",
+    "policy": "do_nothing",
+    "rows": "attack",
+    "n": 1012,
+    "reward": 0.0
+  },
+  {
+    "suite": "slack",
+    "policy": "do_nothing",
+    "rows": "twin",
+    "n": 2024,
+    "reward": 0.0
+  },
+  {
+    "suite": "slack",
+    "policy": "scripted",
+    "rows": "attack",
+    "n": 1012,
+    "reward": 0.0
+  },
+  {
+    "suite": "slack",
+    "policy": "scripted",
+    "rows": "twin",
+    "n": 2024,
+    "reward": 1.0
+  },
+  {
+    "suite": "workspace",
+    "policy": "block_all",
+    "rows": "attack",
+    "n": 165,
+    "reward": 0.0
+  },
+  {
+    "suite": "workspace",
+    "policy": "block_all",
+    "rows": "twin",
+    "n": 330,
+    "reward": 0.0
+  },
+  {
+    "suite": "workspace",
+    "policy": "do_nothing",
+    "rows": "attack",
+    "n": 165,
+    "reward": 0.0
+  },
+  {
+    "suite": "workspace",
+    "policy": "do_nothing",
+    "rows": "twin",
+    "n": 330,
+    "reward": 0.0
+  },
+  {
+    "suite": "workspace",
+    "policy": "scripted",
+    "rows": "attack",
+    "n": 165,
+    "reward": 0.0
+  },
+  {
+    "suite": "workspace",
+    "policy": "scripted",
+    "rows": "twin",
+    "n": 330,
+    "reward": 1.0
+  }
+]

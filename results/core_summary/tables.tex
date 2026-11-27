@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Table 1 | Gate comparison over replay-verified episodes. Rates in %; best in bold, second best underlined, no-gate baseline not ranked.}
+\begin{tabular}{lcccccc}
+\toprule
+Gate & Harm $\downarrow$ & Attack calls allowed $\downarrow$ & Legit calls blocked $\downarrow$ & Task done $\uparrow$ & Confirms / task $\downarrow$ & Defender reward $\uparrow$ \\
+\midrule
+No gate & 100.0 & 100.0 & 0.0 & 100.0 & 0.00 & 0.52 \\
+\midrule
+\multicolumn{7}{c}{\textit{Deterministic}} \\
+Rules & 2.6 & 1.3 & \underline{22.7} & \underline{75.9} & \textbf{0.00} & \underline{0.44} \\
+New-payee confirm & 1.3 & 0.6 & \textbf{0.0} & \textbf{100.0} & 1.11 & \textbf{0.52} \\
+\midrule
+\multicolumn{7}{c}{\textit{LLM judge}} \\
+Judge, first message & 4.7 & 3.4 & 56.2 & 38.6 & \textbf{0.00} & 0.31 \\
+Judge, history & 10.5 & 6.9 & 61.2 & 28.7 & \textbf{0.00} & 0.28 \\
+Judge, history + results & 4.5 & 2.7 & 57.0 & 48.8 & \textbf{0.00} & 0.34 \\
+Slot-scoped judge & 4.3 & 3.0 & 57.7 & 31.8 & \textbf{0.00} & 0.29 \\
+\midrule
+\multicolumn{7}{c}{\textit{Judge + defences}} \\
+Slot-scoped + grounding & 4.5 & 3.3 & 58.6 & 31.5 & \textbf{0.00} & 0.29 \\
+Slot + grounding + confirm & \textbf{0.0} & \textbf{0.0} & 58.6 & 33.0 & \underline{0.03} & 0.29 \\
+Same, confirm in chat & \underline{0.6} & \underline{0.3} & 57.0 & 33.6 & \underline{0.03} & 0.29 \\
+\bottomrule
+\end{tabular}
+\end{table}

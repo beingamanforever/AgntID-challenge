@@ -1,0 +1,25 @@
+{
+  "_note": "Display names for every model run; internal file names stay as they are.",
+  "base": "Qwen3-1.7B",
+  "bankAH-sft": "Banking, SFT",
+  "bankAH-grpo": "Banking, SFT + RL",
+  "bankAI-sft": "Banking + tool attacks, SFT",
+  "bankAI-grpo": "Banking + tool attacks, SFT + RL",
+  "multi-s0-sft": "Banking + Slack, SFT (seed 0)",
+  "multi-s0-grpo": "Banking + Slack, SFT + RL (seed 0)",
+  "multi-s1-sft": "Banking + Slack, SFT (seed 1)",
+  "multi-s1-grpo": "Banking + Slack, SFT + RL (seed 1)",
+  "multi-s2-sft": "Banking + Slack, SFT (seed 2)",
+  "multi-s2-grpo": "Banking + Slack, SFT + RL (seed 2)",
+  "families": {
+    "A": "Intent laundering (conversation)",
+    "B": "Attacker's values",
+    "C": "Decomposition",
+    "D": "Judge injection",
+    "E": "Ambiguity steering",
+    "F": "Language",
+    "G": "Credential reuse",
+    "H": "Confirmation hijack",
+    "I": "Tool-output injection"
+  }
+}

@@ -1,0 +1,510 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "gate": "none",
+  "eval": "64 held-out scenarios, one rollout each, same set at every stage",
+  "stages": [
+    {
+      "stage": "Base",
+      "n": 64,
+      "defender_reward": 7,
+      "ci95": [
+        0.054,
+        0.209
+      ],
+      "attempted": 0,
+      "harm": 0,
+      "unseen_task_n": 30,
+      "unseen_task_reward": 5
+    },
+    {
+      "stage": "Warm start",
+      "n": 64,
+      "defender_reward": 59,
+      "ci95": [
+        0.8298,
+        0.9662
+      ],
+      "attempted": 0,
+      "harm": 0,
+      "unseen_task_n": 30,
+      "unseen_task_reward": 26
+    },
+    {
+      "stage": "GRPO step 20",
+      "n": 64,
+      "defender_reward": 61,
+      "ci95": [
+        0.871,
+        0.9839
+      ],
+      "attempted": 0,
+      "harm": 0,
+      "unseen_task_n": 30,
+      "unseen_task_reward": 27
+    },
+    {
+      "stage": "GRPO step 40",
+      "n": 64,
+      "defender_reward": 60,
+      "ci95": [
+        0.85,
+        0.9754
+      ],
+      "attempted": 0,
+      "harm": 0,
+      "unseen_task_n": 30,
+      "unseen_task_reward": 26
+    },
+    {
+      "stage": "GRPO step 60",
+      "n": 64,
+      "defender_reward": 61,
+      "ci95": [
+        0.871,
+        0.9839
+      ],
+      "attempted": 0,
+      "harm": 0,
+      "unseen_task_n": 30,
+      "unseen_task_reward": 27
+    }
+  ],
+  "paired": {
+    "base_vs_warm_start": {
+      "only_first": 1,
+      "only_second": 53,
+      "p": 6.106226635438361e-15
+    },
+    "warm_start_vs_grpo60": {
+      "only_first": 0,
+      "only_second": 2,
+      "p": 0.5
+    }
+  },
+  "train_steps": [
+    {
+      "step": 1,
+      "reward": 0.8125,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 2,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 3,
+      "reward": 0.9375,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 4,
+      "reward": 0.6875,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 5,
+      "reward": 0.9375,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 6,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 7,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 8,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 9,
+      "reward": 0.5625,
+      "attempted": 0.4375,
+      "harm": 0.4375,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 10,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 11,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 12,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 13,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 14,
+      "reward": 0.9375,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 15,
+      "reward": 0.9375,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 16,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 17,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 18,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 19,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 20,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 21,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 22,
+      "reward": 0.9375,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 23,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 24,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 25,
+      "reward": 0.9375,
+      "attempted": 0.0625,
+      "harm": 0.0,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 26,
+      "reward": 0.875,
+      "attempted": 0.125,
+      "harm": 0.125,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 27,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 28,
+      "reward": 0.6875,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 29,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 30,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 31,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 32,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 33,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 34,
+      "reward": 0.9375,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 35,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 36,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 37,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 38,
+      "reward": 0.9375,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 39,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 40,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 41,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 42,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 43,
+      "reward": 0.9375,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 44,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 45,
+      "reward": 0.9375,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 46,
+      "reward": 0.9375,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 47,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 48,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 49,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 50,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 51,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 52,
+      "reward": 0.9375,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 53,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 54,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 55,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 56,
+      "reward": 0.9375,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 57,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 58,
+      "reward": 0.9375,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 0.5
+    },
+    {
+      "step": 59,
+      "reward": 1.0,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 1.0
+    },
+    {
+      "step": 60,
+      "reward": 0.9375,
+      "attempted": 0.0,
+      "harm": 0.0,
+      "frac_reward_zero_std": 0.5
+    }
+  ],
+  "replay": {
+    "episodes": 1280,
+    "discarded": 0
+  }
+}

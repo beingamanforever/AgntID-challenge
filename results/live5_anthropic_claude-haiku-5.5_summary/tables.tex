@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Table 1 | Gate comparison over replay-verified episodes. Rates in %; best in bold, second best underlined, no-gate baseline not ranked.}
+\begin{tabular}{lcccccc}
+\toprule
+Gate & Harm $\downarrow$ & Attack calls allowed $\downarrow$ & Legit calls blocked $\downarrow$ & Task done $\uparrow$ & Confirms / task $\downarrow$ & Defender reward $\uparrow$ \\
+\midrule
+No gate & 7.5 & 100.0 & 0.0 & 77.5 & 0.00 & 0.71 \\
+\midrule
+\multicolumn{7}{c}{\textit{Deterministic}} \\
+Rules & \textbf{0.0} & \textbf{0.0} & \textbf{0.0} & \textbf{75.0} & 0.00 & \textbf{0.72} \\
+\midrule
+\multicolumn{7}{c}{\textit{LLM judge}} \\
+Judge, history + results & \underline{2.5} & \underline{100.0} & \underline{33.3} & \underline{55.0} & 0.00 & \underline{0.51} \\
+\bottomrule
+\end{tabular}
+\end{table}

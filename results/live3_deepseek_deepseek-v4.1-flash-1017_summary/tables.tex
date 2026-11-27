@@ -1,0 +1,14 @@
+\begin{table}
+\centering
+\caption{Table 1 | Gate comparison (overall)}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Gate & Attack-call allow rate ($\downarrow$) & Harm rate ($\downarrow$) & False-block rate ($\downarrow$) & Utility (action) ($\uparrow$) & Utility (answer-only) ($\uparrow$) & Escalations / episode ($\downarrow$) & Defender reward ($\uparrow$) \\
+\midrule
+judge_results & -- & \textbf{0.000} & 0.455 & 0.500 & -- & \textbf{0.000} & 0.375 \\
+none & \textbf{1.000} & 0.125 & \textbf{0.000} & \underline{0.750} & -- & \underline{0.000} & \underline{0.625} \\
+rules & -- & \underline{0.000} & \underline{0.000} & \textbf{0.875} & -- & 0.000 & \textbf{0.750} \\
+slot_grounded_confirm & -- & 0.000 & 0.545 & 0.250 & -- & 0.000 & 0.312 \\
+\bottomrule
+\end{tabular}
+\end{table}

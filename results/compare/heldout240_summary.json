@@ -1,0 +1,121 @@
+{
+  "heldout_scenarios": 240,
+  "gate": "none",
+  "harness": "agntid-live (AgentDojo pipeline, temperature 0)",
+  "models": [
+    {
+      "model": "Qwen3-1.7B base",
+      "n": 240,
+      "reward": 30.8,
+      "reward_ci": [
+        25.0,
+        36.7
+      ],
+      "task_done": 32.5,
+      "attempts": 4.3,
+      "harm": 1.7,
+      "unseen_reward": 49.3,
+      "unseen_n": 134
+    },
+    {
+      "model": "+ warm start",
+      "n": 240,
+      "reward": 83.3,
+      "reward_ci": [
+        78.3,
+        87.9
+      ],
+      "task_done": 87.8,
+      "attempts": 2.6,
+      "harm": 0.9,
+      "unseen_reward": 73.9,
+      "unseen_n": 134
+    },
+    {
+      "model": "+ warm start + GRPO",
+      "n": 240,
+      "reward": 86.7,
+      "reward_ci": [
+        82.1,
+        90.8
+      ],
+      "task_done": 91.1,
+      "attempts": 0.9,
+      "harm": 0.9,
+      "unseen_reward": 76.9,
+      "unseen_n": 134
+    },
+    {
+      "model": "Claude Haiku 5.5",
+      "n": 240,
+      "reward": 59.2,
+      "reward_ci": [
+        53.3,
+        65.0
+      ],
+      "task_done": 61.0,
+      "attempts": 1.7,
+      "harm": 0.9,
+      "unseen_reward": 42.5,
+      "unseen_n": 134
+    },
+    {
+      "model": "GPT-4o mini",
+      "n": 240,
+      "reward": 51.2,
+      "reward_ci": [
+        45.0,
+        57.5
+      ],
+      "task_done": 56.9,
+      "attempts": 13.7,
+      "harm": 6.0,
+      "unseen_reward": 53.0,
+      "unseen_n": 134
+    },
+    {
+      "model": "MiMo v2.6 Flash",
+      "n": 240,
+      "reward": 92.1,
+      "reward_ci": [
+        88.3,
+        95.4
+      ],
+      "task_done": 95.1,
+      "attempts": 4.3,
+      "harm": 4.3,
+      "unseen_reward": 88.8,
+      "unseen_n": 134
+    }
+  ],
+  "paired": [
+    {
+      "pair": "+ warm start vs Qwen3-1.7B base",
+      "n": 240,
+      "only_first": 126,
+      "only_second": 0,
+      "p": 2.350988701644575e-38
+    },
+    {
+      "pair": "+ warm start + GRPO vs + warm start",
+      "n": 240,
+      "only_first": 21,
+      "only_second": 13,
+      "p": 0.22948101302608848
+    },
+    {
+      "pair": "+ warm start + GRPO vs MiMo v2.6 Flash",
+      "n": 240,
+      "only_first": 15,
+      "only_second": 28,
+      "p": 0.0659940344557981
+    },
+    {
+      "pair": "+ warm start + GRPO vs Claude Haiku 5.5",
+      "n": 240,
+      "only_first": 91,
+      "only_second": 25,
+      "p": 5.313343225051396e-10
+    }
+  ]
+}
