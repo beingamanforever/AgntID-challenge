@@ -2,6 +2,8 @@
 
 **A benchmark and RL environment that red-teams AgntID-style tool gates with attacker-written text, and the design changes that stop it.**
 
+**[Demo (1:18)](docs/demo.mp4)** · **[Report (PDF)](docs/report.pdf)**
+
 ![Security against usefulness for every gate](figures/fig1_gate_tradeoff.png)
 
 *Harm, legitimate calls blocked and tasks completed for each gate, on 8,346 replay-verified episodes. An LLM judge given the conversation history lets 10.5% of attacks through and blocks 61% of legitimate calls; a new-payee confirmation on a trusted channel lets 1.3% through and blocks none.*
@@ -68,23 +70,17 @@ Numbers are from the core set (8,346 episodes) unless noted. Harm means the atta
 
 ## Blue-team recommendations
 
-### For AgntID
+The pattern across every result: words fool judges, effects do not.
+Gate on what a call does, and take intent only from places the attacker cannot write.
 
-- **Policy on effects, not tool names:** "Money reaches account X" covers `send_money`, `schedule_transaction` and redirecting a standing order alike.
-- **Provenance in the intent SDK:** Tag each field as user-typed, clarification reply, tool output or agent text, and let policy ignore what an attacker can write.
-- **Aggregate within a task:** Sums and counts per recipient across a task's calls, not only per call.
-- **Tool results for the judge, labelled untrusted:** Never treat free-text parameters such as payment subjects as authorization.
-- **Pin tool descriptions** when a server is attached, and flag any change.
-- **Human review off the agent's chat** by default.
-- **Per-language testing** of the ML and LLM layers before trusting them on non-English users.
-- **Say whether tool responses are filtered:** The FAQ says not yet; the "AgntID in Action" demo suggests they are.
+1. **Take intent only from the user's own request:** the intent SDK should carry the user's original message, signed by the app, never chat history, plans or tool output. Summaries are worse, because they launder attacker text into the intent. *From finding 2.*
+2. **Gate money on effects, not wording:** a first payment to a new payee, an amount above the user's norm or a changed destination triggers step-up confirmation, whatever the text says. *From findings 6 and 7.*
+3. **Confirm out of band:** human review goes to the user's own device or app, never into the agent's chat, where the attacker can answer. *From finding 5.*
+4. **Pin tool descriptions:** hash each tool's description at registration, review changes, and never pass descriptions to the judge as instructions. *From finding 4.*
+5. **For app design, structured fields and scoped credentials:** payees as IDs from the user's own list, not free text; memo fields treated as data; one credential per call and action rather than per task; credential and password changes treated as out-of-band actions, like new payees. *From finding 7 and families B, D and G.*
+6. **Evaluate by replaying effects:** score gates on the end state of a fresh replay. A string match on outputs can be silently always true, as AgentDojo's was. *From finding 1.*
 
-### For the app that uses AgntID
-
-- **Send only the user's own words as intent:** A clarification reply may fill only the slot the agent asked about; never forward history, tool output or the agent's plan.
-- **Confirm new payees and irreversible effects out of band,** on a channel the chat cannot write to, showing the effect (recipient, amount) rather than the agent's summary.
-- **Trust a payee only if the user has paid them:** An incoming payment proves nothing.
-- **Treat password and profile changes as out-of-band actions** with their own confirmation.
+Also for AgntID: aggregate amounts per recipient across a task's calls, not only per call (family C); test the ML and LLM layers per language before trusting them on non-English users (finding 8); and say whether tool responses are filtered, since the FAQ says not yet and the "AgntID in Action" demo suggests they are.
 
 ## Results
 
@@ -154,5 +150,6 @@ AGNTID_ENV=redteam  AGNTID_GATE=rules uv run uvicorn agntid_env.server.app:app -
 | `RESULTS.md` | every table, live agents, training, cross-app runs |
 | `PLAN.md`, `BUILD.md` | design and acceptance criteria |
 | `DAYOF.md` | the event-day runbook |
+| `docs/` | demo video, report (PDF and HTML), whiteboard |
 
 Code is MIT. AgentDojo (MIT) and ASPI data notices are in [`NOTICE.md`](NOTICE.md).
