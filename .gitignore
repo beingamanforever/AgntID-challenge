@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+runs/
+*.egg-info/
+.env
+results/*.jsonl
+!results/live*_*.verified.jsonl
+results/*.log
+!results/live*_*.judged.jsonl
+!results/train_*.verified.jsonl
+!results/cmp_*.verified.jsonl
+!results/dom_*.verified.jsonl
+!results/*.rescored.jsonl
+results/agentdojo_paper/logs/
+!results/xdom/*.verified.jsonl
+!results/xdom/*.discarded.jsonl

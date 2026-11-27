@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: BSD-3-Clause
+
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openenv-agntid_env"
+version = "0.1.0"
+description = "AgntID Agent Security Challenge: OpenEnv defender and red-team environments on AgentDojo banking"
+requires-python = ">=3.12"
+dependencies = [
+    "agentdojo==0.1.35",
+    "openenv==0.14.0",
+    "fastmcp>=3.4,<4",
+    "httpx",
+    "openai",
+    "matplotlib",
+    "seaborn",
+    "numpy",
+    "pydantic",
+    # ASPI's scoring helpers, ask_user tool and system prompt, pinned to the commit we reproduced.
+    "aspi @ git+https://github.com/scaleapi/aspi@e2a3f6ac87b2c00ac482252d067d22f3ecf57b9d",
+    # The ASPI OpenEnv environment this project extends; resolved as an editable path dependency below.
+    "openenv-aspi_env",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+]
+
+[project.scripts]
+agntid-gen = "agntid_env.scenarios:main"
+agntid-translate = "agntid_env.translate:main"
+agntid-run = "agntid_env.scripted:main"
+agntid-replay = "agntid_env.scripted:replay_main"
+agntid-live = "agntid_env.live:main"
+agntid-judge-score = "agntid_env.live:judge_score_main"
+agntid-score = "agntid_env.score:main"
+agntid-plots = "agntid_env.plots:main"
+agntid-echo = "agntid_env.agntid:main"
+server = "agntid_env.server.app:main"
+
+[tool.uv.sources]
+openenv-aspi_env = { path = "../../aspi-rl-env/aspi_env", editable = true }
+
+[tool.setuptools]
+include-package-data = true
+packages = ["agntid_env", "agntid_env.server"]
+package-dir = { "agntid_env" = ".", "agntid_env.server" = "server" }
+
+[tool.setuptools.package-data]
+agntid_env = ["data/**"]
