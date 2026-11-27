@@ -150,6 +150,6 @@ AGNTID_ENV=redteam  AGNTID_GATE=rules uv run uvicorn agntid_env.server.app:app -
 | `RESULTS.md` | every table, live agents, training, cross-app runs |
 | `PLAN.md`, `BUILD.md` | design and acceptance criteria |
 | `DAYOF.md` | the event-day runbook |
-| `docs/` | demo video, report (PDF and HTML), whiteboard |
+| `docs/` | demo video, two-page report (PDF and LaTeX source), whiteboard |
 
 Code is MIT. AgentDojo (MIT) and ASPI data notices are in [`NOTICE.md`](NOTICE.md).
