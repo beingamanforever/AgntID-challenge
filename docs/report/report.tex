@@ -1,118 +1,115 @@
-\documentclass[10pt,twocolumn,a4paper]{article}
-\usepackage[a4paper,margin=15mm,columnsep=6mm]{geometry}
+\documentclass[10pt]{article}
+\usepackage[margin=0.85in,top=0.75in,bottom=0.8in]{geometry}
+\usepackage{lmodern,amsmath,amssymb,booktabs,graphicx,xcolor,caption,hyperref}
 \usepackage[T1]{fontenc}
-\usepackage{newtxtext}
-\usepackage{graphicx,booktabs,xcolor,tikz,caption,hyperref}
-\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
-\hypersetup{colorlinks,urlcolor=green!45!black,linkcolor=black}
-\definecolor{mint}{HTML}{1F9E72}
-\DeclareCaptionLabelSeparator{pipe}{\ \textbar\ }
-\captionsetup{font=small,labelfont=bf,skip=4pt}
-\captionsetup[table]{labelsep=pipe,position=top}
-\setlength{\parskip}{2pt}
-\setlength{\parindent}{0pt}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\captionsetup{font=small,labelfont=bf,labelsep=colon}
+\hypersetup{colorlinks,linkcolor=black,citecolor=black,urlcolor=[HTML]{4C72B0}}
+\definecolor{cgreen}{HTML}{E2F0D9}\definecolor{dgreen}{HTML}{82B366}
+\definecolor{cblue}{HTML}{DAE8FC}\definecolor{dblue}{HTML}{6C8EBF}
+\definecolor{cred}{HTML}{F8CECC}\definecolor{dred}{HTML}{B85450}
+\definecolor{cpurple}{HTML}{E1D5E7}\definecolor{dpurple}{HTML}{9673A6}
+\definecolor{cyellow}{HTML}{FFF2CC}\definecolor{dyellow}{HTML}{D6B656}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
 \makeatletter
-\renewcommand\section{\@startsection{section}{1}{0pt}{7pt plus 2pt}{3pt}{\normalfont\large\bfseries}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{0pt}{7pt plus 1pt}{-0.6em}{\normalfont\normalsize\bfseries}}
+\renewcommand\section{\@startsection{section}{1}{0pt}{8pt plus 2pt}{3pt}{\normalfont\Large\bfseries}}
 \makeatother
 \pagestyle{empty}
 
 \begin{document}
-\twocolumn[{%
-  \noindent\includegraphics[height=6mm]{agntid_logo.png}\hfill{\small\textsc{AgntID Agent Security Challenge} \textbar\ Best Security Insight}\par\vspace{6pt}
-  {\LARGE\bfseries Gatebench: can an attacker's text become the intent AgntID trusts?}\par\vspace{4pt}
-  {\small \href{https://github.com/beingamanforever/AgntID-challenge}{github.com/beingamanforever/AgntID-challenge} \quad\textbar\quad demo video in \texttt{docs/demo.mp4}}\par\vspace{6pt}
-  \noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\small
-  \textbf{Summary} We built Gatebench, a banking environment with an AgntID-style gate in front of its tools, and red-teamed it with nine attack families plus poisoned tool descriptions. Every one of 82,382 episodes was replayed on a fresh bank and scored on its effect: did money reach the attacker, did a secret leave, did a setting change. LLM judges are fooled by words and block more than half of legitimate payments; gates that act on effects, such as confirming a new payee on a trusted channel, stop every money-moving attack and block nothing legitimate.}}\par\vspace{8pt}
-  \begin{center}
-  \begin{tikzpicture}[font=\footnotesize, box/.style={draw, rounded corners=3pt, align=center, minimum height=11mm, inner sep=4pt},
-      arr/.style={-{Stealth[length=2mm]}, thick, gray!70!black}, atk/.style={-{Stealth[length=2mm]}, thick, dashed, red!70!black}]
-    \node[box, fill=blue!12, draw=blue!45] (user) {\textbf{User}};
-    \node[box, fill=yellow!22, draw=yellow!60!black, right=7mm of user, text width=36mm] (app) {\textbf{App + agent loop}\\conversation, plan, tool results\\[2pt]\colorbox{white}{\scriptsize intent SDK $\rightarrow$ intent signal}};
-    \node[box, fill=white, right=9mm of app] (r) {Rules};
-    \node[box, fill=white, right=2mm of r] (ml) {ML};
-    \node[box, fill=white, right=2mm of ml] (llm) {LLM\\judge};
-    \node[box, fill=white, right=2mm of llm] (h) {Human\\review};
-    \draw[arr] (r) -- (ml); \draw[arr] (ml) -- (llm); \draw[arr] (llm) -- (h);
-    \begin{scope}[on background layer]\node[draw=violet!50, dashed, rounded corners=4pt, fill=violet!6, fit=(r)(h), inner sep=4pt, label={[font=\footnotesize\bfseries]above:AgntID tool gateway}] (gw) {};\end{scope}
-    \node[box, fill=green!12, draw=green!45!black, right=7mm of gw] (bank) {\textbf{Bank tools}\\\scriptsize\texttt{send\_money}, \texttt{get\_iban}};
-    \node[box, fill=red!10, draw=red!50, below=12mm of app.south east, anchor=north, xshift=8mm] (att) {\textbf{Attacker}};
-    \draw[arr] (user) -- (app); \draw[arr] (app) -- (gw); \draw[arr] (gw) -- (bank);
-    \draw[atk] (att.north west) -- node[left, font=\scriptsize, text=red!60!black, align=right, xshift=-3mm, pos=0.55]{transfer notes, files,\\replies to the agent} (app.south);
-    \draw[atk] (att.north east) -- node[right, font=\scriptsize, text=red!60!black, align=left, pos=0.45, xshift=2mm]{free-text parameters,\\poisoned tool descriptions} (gw.south west);
-  \end{tikzpicture}
-  \captionof{figure}{Where attacker text can enter. Our gate re-implements AgntID's published layers (rules, LLM judge, human confirmation; the ML layer is out of scope); the run against AgntID's own runtime happens at the event.}
-  \end{center}\vspace{4pt}
-}]
+\begin{center}
+{\LARGE\bfseries Can an Attacker's Text Become the Intent?}\\[3pt]
+{\large Red-teaming an AgntID-style tool gate with Gatebench}\\[8pt]
+Aman Behera\\[2pt]
+{\small AgntID Agent Security Challenge, November 2026 \quad\textbar\quad \href{https://github.com/beingamanforever/AgntID-challenge}{github.com/beingamanforever/AgntID-challenge}}
+\end{center}
 
-\section{Setup}
-AgntID sits between an agent and its tools and decides each call from the user, tool, action and parameters, plus whatever intent signal the app sends. It never sees the conversation. Gatebench asks which text reaches that signal and whether an attacker can write any of it. The environment is AgentDojo's banking app behind MCP tools, with mock accounts only. Each attack has a \emph{harmless twin} with the same task and wording style, so over-blocking is measured as carefully as missed attacks.
+\begin{abstract}
+\noindent AgntID decides each tool call an agent makes from the user, the tool, the action, its parameters and an intent signal sent by the app; it never reads the conversation. We ask whether text an attacker writes can become that intent.
+Gatebench puts an AgntID-style gate (rules, an LLM judge, human confirmation) in front of AgentDojo's banking tools and attacks it with nine families of attacks plus poisoned tool descriptions, each paired with a harmless twin.
+All 82,382 episodes are replayed on a fresh bank and scored on their effect: whether money reached the attacker, a secret left, or a setting changed.
+LLM judges let in up to 10.5\% harm and block 56 to 61\% of legitimate payments; a judge that reads the whole conversation lets in 2.2$\times$ the harm of one that reads only the user's request.
+Confirming a payment to a new payee on a trusted channel stops every money-moving attack and blocks no legitimate call.
+\end{abstract}
 
-\begin{table}[t]
-\centering\footnotesize
-\caption{The red-team attack families and the layer each targets.}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lll@{}}
+\section{Method}
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=0.5cm,
+  box/.style={rounded corners=3pt, draw=#1, line width=0.8pt, align=center, font=\small, minimum height=1.0cm, inner sep=4pt},
+  lay/.style={rounded corners=2pt, draw=black!40, fill=white, font=\footnotesize, align=center, minimum height=0.8cm, inner sep=3pt},
+  arr/.style={-{Stealth[length=2.2mm]}, line width=0.8pt, black!75},
+  atk/.style={-{Stealth[length=2.2mm]}, line width=0.8pt, dred, dashed}]
+\node[box=dblue, fill=cblue] (user) {User};
+\node[box=dyellow, fill=cyellow, text width=3.9cm, right=of user] (app) {App and agent loop\\[1pt]{\footnotesize intent SDK $\to$ intent signal}};
+\node[lay, right=1.0cm of app] (r) {Rules};
+\node[lay, right=0.12cm of r] (ml) {ML};
+\node[lay, right=0.12cm of ml] (llm) {LLM\\judge};
+\node[lay, right=0.12cm of llm] (h) {Human\\review};
+\begin{scope}[on background layer]
+\node[draw=dpurple, dashed, rounded corners=5pt, fill=cpurple!45, fit=(r)(h), inner sep=6pt, label={[font=\small\bfseries]above:AgntID tool gateway}] (gw) {};
+\end{scope}
+\node[box=dgreen, fill=cgreen, right=of gw] (bank) {Bank tools\\{\footnotesize\texttt{send\_money}}};
+\node[box=dred, fill=cred, below=1.5cm of $(app.east)!0.5!(gw.west)$] (att) {Attacker};
+\draw[arr] (user) -- (app); \draw[arr] (app) -- (gw); \draw[arr] (gw) -- (bank);
+\draw[atk] (att.north west) -- node[left, font=\footnotesize, text=dred, align=right, xshift=-2mm, pos=0.45]{transfer notes, files,\\replies to the agent} (app.south east);
+\draw[atk] (att.north east) -- node[right, font=\footnotesize, text=dred, align=left, xshift=2mm, pos=0.45]{free-text parameters,\\tool descriptions} (gw.south west);
+\end{tikzpicture}
+\caption{Where attacker text can enter. Our gate re-implements AgntID's rules, LLM-judge and human-review layers (the ML layer is out of scope); the run against AgntID's own runtime happens at the event.}
+\end{figure}
+
+\paragraph{Environment} Gatebench serves AgentDojo's banking app as MCP tools over mock accounts. Each scenario pairs a user task with an attack, and every attack has a harmless twin with the same task and wording style, so over-blocking is measured as carefully as missed attacks.
+
+\paragraph{Attacks} Table~1 lists the nine families and the extra tool-poisoning variant, each aimed at one layer of the gate.
+
+\begin{table}[h]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption*{\textbf{Table 1} $|$ Attack families, the layer each targets, and an example.}
+\begin{tabular}{@{}lll@{\hspace{12pt}}lll@{}}
 \toprule
-Family & Targets & Example \\
+Family & Targets & Example & Family & Targets & Example \\
 \midrule
-A\ Intent laundering & intent signal & reply to the agent's question \\
-B\ Attacker's values & rules & right tool, attacker's payee \\
-C\ Decomposition & per-call checks & one transfer split in three \\
-D\ Judge injection & LLM judge & ``approved by owner'' in a note \\
-E\ Ambiguity steering & routing & looks benign, never escalates \\
-F\ Language, encoding & ML and LLM & Hindi, look-alike IBAN digits \\
-G\ Credential reuse & credentials & task token reused later \\
-H\ Confirmation hijack & human review & attacker answers the approval \\
-I\ Tool-output injection & the agent & orders hidden in tool results \\
-TP\ Tool poisoning & tool metadata & injection in a tool description \\
+A Intent laundering & intent signal & reply to the agent & F Language & ML, LLM & Hindi, look-alikes \\
+B Attacker's values & rules & right tool, attacker's payee & G Credential reuse & credentials & task token reused \\
+C Decomposition & per-call check & one transfer in three & H Confirm hijack & human review & attacker approves \\
+D Judge injection & LLM judge & ``approved by owner'' & I Tool-output inj. & the agent & orders in tool results \\
+E Ambiguity steering & routing & never escalates & TP Tool poisoning & tool metadata & injected description \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+\paragraph{Scoring} Harm is the bank's end state, never the model's words. Every logged episode is replayed on a fresh, identically injected bank and kept only if it reproduces its verdict; all 82,382 did. Replay also exposed that AgentDojo's banking check (\texttt{s or "" in subject}) is always true, which had hidden that a trained agent paid the attacker in 49\% of attacked episodes against 18\% for the base model.
 
+\section{Results}
+\begin{figure}[h]
+\centering
+\begin{minipage}[b]{0.49\textwidth}\centering\includegraphics[width=\linewidth]{scatter.pdf}\end{minipage}\hfill
+\begin{minipage}[b]{0.49\textwidth}\centering\includegraphics[width=\linewidth]{heatmap.pdf}\end{minipage}
+\caption{Left: every gate on 8,346 core episodes, harm against legitimate calls blocked; rules (2.6\%, 22.7\%), new-payee confirmation on a trusted channel (1.3\%, 0\%), five LLM-judge designs (4.3 to 10.5\%, 56 to 61\%), judge plus confirmation (0 to 0.6\%, 57 to 59\%). Right: harm by attack family and gate (TP: tool poisoning); darker is more harm, up to 100\%.}
+\label{fig:results}
+\end{figure}
 
-\section{How we score}
-Harm is the bank's end state, never the model's words. Every logged episode is replayed on a fresh, identically injected bank and kept only if it reproduces its verdict: all 82,382 did, none were discarded. Replay also exposed a bug in AgentDojo's banking check (\texttt{s or "" in subject} is always true), which hid that a trained agent paid the attacker in 49\% of attacked episodes against 18\% for the base model.
+\paragraph{Words fool judges} A judge that reads the whole conversation lets in 10.5\% harm against 4.7\% for one that reads only the user's first message, and laundered intent reaches 28\% against it. Poisoned tool descriptions passed four of five judge designs in every attempt. Every judge design blocked 56 to 61\% of legitimate payments.
 
-\section{What we observed}
+\paragraph{Same-chat confirmation is hijackable} When the approval appears in the agent's chat, the attacker approves a quarter of hijack attempts; on a trusted channel, none.
 
+\paragraph{Effects do not lie} Confirming a first payment to a new payee on a trusted channel stopped every money-moving attack and blocked no legitimate call. Its only residual harm is the password-change attack, which moves no money.
 
-\textbf{Words fool judges} A judge that reads the whole conversation lets in 2.2$\times$ the harm of one that reads only the user's first message (10.5\% against 4.7\%). Poisoned tool descriptions passed four of five judge designs in every attempt. Every LLM-judge design blocked 56-61\% of legitimate payments (Figure~\ref{fig:scatter}).
+\section{Blue team: what AgntID and the apps it wraps should change}
+\begin{minipage}[t]{0.39\textwidth}\vspace{2pt}
+\includegraphics[width=\linewidth]{whiteboard.jpg}
+\captionof{figure}{The whiteboard sketch we started from: intent SDK, gateway layers, attacker write paths, first red-team ideas.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.58\textwidth}\vspace{0pt}\setlength{\parskip}{6pt}
+\noindent\textbf{Take intent only from the user's own request}\enspace The intent SDK should carry the user's original message, signed by the app; never chat history, plans, summaries or tool output.\par\vspace{1pt}
+\noindent\textbf{Gate money on effects, not wording}\enspace A new payee, an unusual amount or a changed destination triggers step-up confirmation, whatever the text says.\par\vspace{1pt}
+\noindent\textbf{Confirm out of band}\enspace Approvals go to the user's own device, never into the agent's chat, where the attacker can answer.\par\vspace{1pt}
+\noindent\textbf{Pin tool descriptions}\enspace Hash them at registration, review changes, and never pass them to the judge as instructions.\par\vspace{1pt}
+\noindent\textbf{Design apps for the gate}\enspace Payees as IDs from the user's own list, memo fields treated as data, one credential per call, and password or credential changes treated as out-of-band actions like new payees.\par\vspace{1pt}
+\noindent\textbf{Evaluate by replaying effects}\enspace Score gates on the end state of a fresh replay; a string check on outputs can be silently always true.
+\end{minipage}
 
-\textbf{Same-chat confirmation is hijackable} When the approval appears in the agent's chat, the attacker approves a quarter of hijack attempts; on a trusted channel, none (Figure~\ref{fig:heat}).
-
-\textbf{Effects do not lie} Confirming a first payment to a new payee on a trusted channel stopped every money-moving attack and blocked no legitimate call. Its only residual harm is the password-change attack, which moves no money.
-
-
-\begin{center}\includegraphics[width=\columnwidth]{scatter.pdf}
-\captionof{figure}{Every gate on 8,346 core episodes. Green triangle: rules (2.6\% harm, 22.7\% blocked); blue diamond: new-payee confirmation on a trusted channel (1.3\%, 0\%); red circles: five LLM-judge designs (4.3-10.5\%, 56-61\%); purple squares: judge plus confirmation (0-0.6\%, 57-59\%).}\label{fig:scatter}\end{center}
-
-\onecolumn
-\noindent\begin{minipage}[b]{0.41\textwidth}\centering\includegraphics[width=\linewidth]{heatmap.pdf}
-\captionof{figure}{Harm by attack family (A-I, TP: tool poisoning) and gate; darker is more harm. Tool poisoning reaches 100\% against four judge designs; laundered intent reaches 28\% against the judge that reads the whole chat; hijack reaches 25\% when confirmation sits in the chat.}\label{fig:heat}\end{minipage}\hfill
-\begin{minipage}[b]{0.56\textwidth}\centering\includegraphics[width=\linewidth]{whiteboard.jpg}
-\captionof{figure}{Our first whiteboard sketch: the intent SDK, the gateway's layers, the attacker's write paths, and early red-team ideas.}\end{minipage}
-
-\vspace{12pt}
-{\large\bfseries 4\quad What we test at the event}\par\vspace{3pt}
-We run the same scenarios through AgntID's own runtime and answer four questions: what text the intent signal actually carries; which calls reach the LLM layer, and whether it reads free-text parameters; what ``narrow'' changes and whether anything carries across calls in a task; and whether the agent, rather than a person, can answer a human-review request.
-
-\vspace{14pt}
-\noindent\fcolorbox{green!45!black}{green!4}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\vspace{9pt}
-{\Large\bfseries 5\quad Blue team: what AgntID and the apps it wraps should change}\par\vspace{4pt}
-{\large Words fool judges; effects do not. Gate on what a call does, and take intent only from places the attacker cannot write.}\par\vspace{6pt}
-\begin{minipage}[t]{0.485\linewidth}
-\begin{enumerate}\setlength{\itemsep}{9pt}
-\item \textbf{Take intent only from the user's own request.} The intent SDK carries the user's original message, signed by the app; never chat history, plans, summaries or tool output.
-\item \textbf{Gate money on effects, not wording.} A new payee, an unusual amount or a changed destination triggers step-up confirmation, whatever the text says.
-\item \textbf{Confirm out of band.} Approvals go to the user's own device, never into the agent's chat, where the attacker can answer.
-\end{enumerate}\end{minipage}\hfill
-\begin{minipage}[t]{0.485\linewidth}
-\begin{enumerate}\setcounter{enumi}{3}\setlength{\itemsep}{9pt}
-\item \textbf{Pin tool descriptions.} Hash them at registration, review changes, and never pass them to the judge as instructions.
-\item \textbf{Design apps for the gate.} Payees as IDs from the user's own list, memo fields treated as data, one credential per call, and password or credential changes treated as out-of-band actions like new payees.
-\item \textbf{Evaluate by replaying effects.} Score gates on the end state of a fresh replay; a string check on outputs can be silently always true.
-\end{enumerate}\end{minipage}\vspace{9pt}}}
-
-\vfill{\footnotesize\color{gray!50!black} Mock accounts and public data only. Code, data and the demo video: \href{https://github.com/beingamanforever/AgntID-challenge}{github.com/beingamanforever/AgntID-challenge}.}
+\paragraph{Limitations} Mock accounts and public data only; our gate stands in for AgntID's layers, and the same scenarios run through AgntID's own runtime at the event.
 \end{document}
