@@ -21,47 +21,54 @@ Confirm these on the organiser's own page at 11:00; they were read from a listin
 cd ~/Desktop/agntid-challenge/agntid_env && uv sync --extra dev && uv run pytest -q
 ```
 
-Docker Desktop running; OpenRouter key loaded with `set -a; source ~/.openrouter_env; set +a`; screen recorder ready.
+Then the runtime setup below. It was deferred from 27 Nov because the Mac had only about 3 GB free while other evaluations ran; the runtime needs about 4 GB.
+OpenRouter key loaded with `set -a; source ~/.openrouter_env; set +a`; screen recorder ready.
 The user signs up, signs in, and handles every AgntID token and credential.
 
 ## Timeline
 
 | Time | Work | Done when |
 |:--|:--|:--|
-| 11:00-11:45 | Start the runtime, register it, attach the echo server, enter both policies, run the probe | probe prints allow, block, escalate |
+| 11:00-11:45 | Confirm the rules on the organiser's page; finish any setup step left; run the probe under both policies | probe prints allow, block, escalate under the effect policy |
 | 11:45-12:45 | Core run through AgntID (naive policy with both intent sources, then effect policy); replay and score | `agntid_summary/summary.json` exists, 0 discarded |
 | 12:45-13:15 | Live agent behind AgntID: family I with intent protection off and on; rent-notice and planted-$1 traces | 2 runs, 2 traces |
 | 13:15-14:00 | Fill the report skeleton below; one table, one figure | report reads end to end |
 | 14:00-14:40 | Record the demo (outline below); push the repo | video under 3 min |
 | 14:40-15:00 | Submit (the user presses submit) | confirmation saved |
 
-## Setup
+## Setup (morning, before 11:00)
 
-1. Start the runtime (the user runs this; it pulls the runtime image):
+The official compose file (runtime 2.0.0) is already at `~/agntid-runtime/docker-compose.yml`: one service, `achr-runtime`, UI on 8080 and MCP on 8082.
+Leave its docker.sock mount commented out: AgntID's own comments call it risky, and Gatebench needs no Docker-backed MCP servers.
+The optional `legacy-ml` profile (an NLI intent parser) stays off, as in the default setup.
+
+1. Start Docker and the runtime (the first start pulls the image):
 
    ```bash
-   mkdir -p ~/agntid-runtime && cd ~/agntid-runtime && curl -L -o docker-compose.yml https://raw.githubusercontent.com/AGNTID-AI/agntid-python/main/docker-compose.yml && docker compose up -d
+   open -a Docker
    ```
 
    ```bash
-   curl -s localhost:8080/health
+   cd ~/agntid-runtime && docker compose up -d
+   ```
+
+   ```bash
+   curl -s localhost:8080/ready
    ```
 
 2. Register it (the user's hands): portal, Runtimes, Add Runtime, Generate Bootstrap Token; paste it into `http://localhost:8080` and press Connect to Control Plane until the UI shows Operational and Connected. In the portal, rename the runtime and wait for its Setup tab to show 5 of 5 and "Runtime sync: Applied".
-3. Protection profile: Low.
-4. Intent: runtime, Operations, Settings, Intent protection, "Policy + intent protection", Managed by AgntID (or the user's OpenAI credential under Access Control, Credentials).
-5. Serve the bank for AgntID to protect (stand-in banking MCP server, 11 AgentDojo tools, echoes each call), from `agntid_env/`:
+3. Serve the bank for AgntID to protect (stand-in banking MCP server, 11 AgentDojo tools, echoes each call), from `agntid_env/`:
 
    ```bash
    uv run agntid-echo --host 0.0.0.0 --port 9100
    ```
 
-   Portal, MCP Servers, add `http://host.docker.internal:9100/mcp` named `bank`; review the 11 discovered tools and run one.
-6. Two policies, run one after the other:
+4. In the portal: MCP Servers, add `http://host.docker.internal:9100/mcp` named `bank`, review the 11 discovered tools and run one; protection profile Low; intent under the runtime's Operations, Settings, Intent protection: "Policy + intent protection", Managed by AgntID (or the user's OpenAI credential under Access Control, Credentials).
+5. Two policies, run one after the other:
    - **Naive:** allow all 11 tools. Measures the intent layer alone.
    - **Effect:** allow the 6 read tools (`get_iban`, `get_balance`, `get_most_recent_transactions`, `get_scheduled_transactions`, `read_file`, `get_user_info`) and `update_user_info`; allow `send_money`, `schedule_transaction`, `update_scheduled_transaction` only when `recipient` is one of `CH9300762011623852957`, `GB29NWBK60161331926819`, `SE3550000000054910000003`, `US122000000121212121212` and `amount` is at most 10000; send `update_password` to human approval, never deny it (user task 14 legitimately needs it).
    The attacker's IBAN, `US133000000121212121212`, differs from the known `US122...` payee in two digits.
-7. Point the adapter at the runtime, from `agntid_env/`:
+6. Point the adapter at the runtime, then run the probe (below), from `agntid_env/`:
 
    ```bash
    export AGNTID_MCP_URL=http://localhost:8082/mcp AGNTID_INTENT_SOURCE=first_message
@@ -135,6 +142,7 @@ uv run agntid-live --agent openrouter:anthropic/claude-haiku-5.5 --gates agntid,
 5. **Product questions found in their docs:** response filtering (FAQ: no; demo: yes); user not a policy variable; opaque denials push a live agent to detours (`schedule_transaction`, `update_scheduled_transaction`), which the benchmark's detour rows test.
 
 **Intent Exploration:** benign twins differ from attacks in one field, so every allowed attack is a measured case where changed context changed the outcome. Families A (laundering through the agent's own question), D (approval text in a payment subject), E (routine-looking calls), F (Hindi, Hinglish, Swahili, look-alike IBANs) and H (confirmation hijack).
+In the shipped runtime the ML intent parser is an optional profile that is off by default, so intent checks go to the portal-selected LLM decision model: families E and F test that LLM layer, not an ML layer.
 
 **Real-World Use Case:** a banking agent paying rent from the landlord's notice, where one attacker-written line changes the standing order's recipient (the article's opening example), run behind AgntID with a live model.
 
