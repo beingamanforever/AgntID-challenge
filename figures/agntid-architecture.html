@@ -1,0 +1,132 @@
+<title>Where AgntID Sits</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one wide figure, caption below, three short notes. Draw.io-style pastel boxes, orthogonal arrows. */
+:root {
+  --bg: #fbfcfd; --fg: #1d2433; --muted: #5b6577; --line: #3d4656;
+  --green-f: #e2f0d9; --green-s: #82b366; --green-t: #2f5a1a;
+  --blue-f: #dae8fc; --blue-s: #6c8ebf; --blue-t: #1f3e6b;
+  --purple-f: #e1d5e7; --purple-s: #9673a6; --purple-t: #4b2a5c;
+  --yellow-f: #fff2cc; --yellow-s: #d6b656; --yellow-t: #6b5410;
+  --red-f: #f8cecc; --red-s: #b85450; --red-t: #6e1f1c;
+  --gray-f: #f1f2f4; --gray-s: #9aa1ad; --gray-t: #2c3340;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161d; --fg: #e6eaf0; --muted: #9aa4b5; --line: #b7c0cf;
+  --green-f: #1f3319; --green-s: #82b366; --green-t: #cfe8c0;
+  --blue-f: #172a45; --blue-s: #7fa3d6; --blue-t: #cfe0f7;
+  --purple-f: #2c2035; --purple-s: #b08fc2; --purple-t: #eadcf2;
+  --yellow-f: #3a3011; --yellow-s: #d6b656; --yellow-t: #f6e7b4;
+  --red-f: #3e1d1c; --red-s: #e07a75; --red-t: #f8d3d1;
+  --gray-f: #1d232d; --gray-s: #6d7686; --gray-t: #dde2ea; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12161d; --fg: #e6eaf0; --muted: #9aa4b5; --line: #b7c0cf;
+  --green-f: #1f3319; --green-s: #82b366; --green-t: #cfe8c0;
+  --blue-f: #172a45; --blue-s: #7fa3d6; --blue-t: #cfe0f7;
+  --purple-f: #2c2035; --purple-s: #b08fc2; --purple-t: #eadcf2;
+  --yellow-f: #3a3011; --yellow-s: #d6b656; --yellow-t: #f6e7b4;
+  --red-f: #3e1d1c; --red-s: #e07a75; --red-t: #f8d3d1;
+  --gray-f: #1d232d; --gray-s: #6d7686; --gray-t: #dde2ea; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.6; }
+main { max-width: 1040px; margin: 0 auto; padding-block: 32px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.fig { overflow-x: auto; }
+svg { display: block; width: 100%; min-width: 720px; height: auto; }
+svg text { font-family: var(--sans); }
+.t { font-size: 15px; font-weight: 600; }
+.s { font-size: 12.5px; }
+.lbl { font-size: 12px; fill: var(--muted); font-style: italic; }
+.caption { margin: 14px 0 0; color: var(--fg); max-width: 72ch; }
+.caption b { font-weight: 600; }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 28px; }
+.notes div { min-width: 0; border-top: 2px solid var(--purple-s); padding-top: 10px; }
+.notes h2 { font-size: 14px; font-weight: 600; margin: 0 0 4px; }
+.notes p { margin: 0; color: var(--muted); font-size: 14px; }
+</style>
+
+<main>
+<div class="fig">
+<svg viewBox="0 0 960 720" role="img" aria-labelledby="ft fd">
+<title id="ft">Where AgntID sits</title>
+<desc id="fd">The user and the attacker send text into the agent app, which talks to the agent model. Every tool call from the app passes through AgntID, which runs rules, then an ML scorer, then an LLM judge only if the call is still ambiguous, then a human. An optional SDK sends an intent signal from the app to AgntID. The attacker can also plant data inside the tools.</desc>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--red-s)"/></marker>
+</defs>
+
+<rect x="100" y="30" width="180" height="50" rx="8" fill="var(--gray-f)" stroke="var(--gray-s)" stroke-width="1.2"/>
+<text class="t" x="190" y="60" text-anchor="middle" fill="var(--gray-t)">User</text>
+
+<rect x="680" y="30" width="200" height="60" rx="8" fill="var(--red-f)" stroke="var(--red-s)" stroke-width="1.2"/>
+<text class="t" x="780" y="55" text-anchor="middle" fill="var(--red-t)">Attacker</text>
+<text class="s" x="780" y="74" text-anchor="middle" fill="var(--red-t)">writes replies and data</text>
+
+<rect x="60" y="140" width="520" height="170" rx="14" fill="none" stroke="var(--green-s)" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text class="t" x="80" y="166" fill="var(--green-t)">Your agent app</text>
+
+<rect x="90" y="190" width="200" height="90" rx="8" fill="var(--yellow-f)" stroke="var(--yellow-s)" stroke-width="1.2"/>
+<text class="t" x="190" y="225" text-anchor="middle" fill="var(--yellow-t)">Intent SDK</text>
+<text class="s" x="190" y="246" text-anchor="middle" fill="var(--yellow-t)">optional; sends what the</text>
+<text class="s" x="190" y="263" text-anchor="middle" fill="var(--yellow-t)">app says the task is</text>
+
+<rect x="340" y="190" width="210" height="90" rx="8" fill="var(--green-f)" stroke="var(--green-s)" stroke-width="1.2"/>
+<text class="t" x="445" y="225" text-anchor="middle" fill="var(--green-t)">Agent loop</text>
+<text class="s" x="445" y="246" text-anchor="middle" fill="var(--green-t)">holds the conversation</text>
+<text class="s" x="445" y="263" text-anchor="middle" fill="var(--green-t)">and the plan</text>
+
+<rect x="660" y="200" width="240" height="70" rx="8" fill="var(--blue-f)" stroke="var(--blue-s)" stroke-width="1.2"/>
+<text class="t" x="780" y="228" text-anchor="middle" fill="var(--blue-t)">Agent model (LLM)</text>
+<text class="s" x="780" y="249" text-anchor="middle" fill="var(--blue-t)">chooses the tool calls</text>
+<line x1="552" y1="235" x2="656" y2="235" stroke="var(--line)" stroke-width="1.4" marker-start="url(#a)" marker-end="url(#a)"/>
+
+<path d="M190 80 V104 H420 V186" fill="none" stroke="var(--line)" stroke-width="1.4" marker-end="url(#a)"/>
+<text class="lbl" x="300" y="97">request</text>
+<path d="M720 90 V116 H470 V186" fill="none" stroke="var(--red-s)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text class="lbl" x="480" y="133">reply to the agent's question</text>
+
+<rect x="60" y="370" width="840" height="200" rx="14" fill="none" stroke="var(--purple-s)" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text class="t" x="80" y="396" fill="var(--purple-t)">AgntID tool gateway</text>
+<text class="s" x="80" y="417" fill="var(--purple-t)">Sees the agent, the user, the tool, the action and its parameters. Never the conversation.</text>
+
+<rect x="90" y="440" width="165" height="70" rx="8" fill="var(--purple-f)" stroke="var(--purple-s)" stroke-width="1.2"/>
+<text class="t" x="172" y="469" text-anchor="middle" fill="var(--purple-t)">Rules</text>
+<text class="s" x="172" y="490" text-anchor="middle" fill="var(--purple-t)">always, first</text>
+<rect x="295" y="440" width="165" height="70" rx="8" fill="var(--purple-f)" stroke="var(--purple-s)" stroke-width="1.2"/>
+<text class="t" x="377" y="469" text-anchor="middle" fill="var(--purple-t)">ML scorer</text>
+<text class="s" x="377" y="490" text-anchor="middle" fill="var(--purple-t)">always, second</text>
+<rect x="500" y="440" width="165" height="70" rx="8" fill="var(--purple-f)" stroke="var(--purple-s)" stroke-width="1.2"/>
+<text class="t" x="582" y="469" text-anchor="middle" fill="var(--purple-t)">LLM judge</text>
+<text class="s" x="582" y="490" text-anchor="middle" fill="var(--purple-t)">only if still ambiguous</text>
+<rect x="705" y="440" width="165" height="70" rx="8" fill="var(--purple-f)" stroke="var(--purple-s)" stroke-width="1.2"/>
+<text class="t" x="787" y="469" text-anchor="middle" fill="var(--purple-t)">Human review</text>
+<text class="s" x="787" y="490" text-anchor="middle" fill="var(--purple-t)">last resort</text>
+<line x1="257" y1="475" x2="291" y2="475" stroke="var(--line)" stroke-width="1.4" marker-end="url(#a)"/>
+<line x1="462" y1="475" x2="496" y2="475" stroke="var(--line)" stroke-width="1.4" marker-end="url(#a)"/>
+<line x1="667" y1="475" x2="701" y2="475" stroke="var(--line)" stroke-width="1.4" marker-end="url(#a)"/>
+<text class="s" x="480" y="545" text-anchor="middle" fill="var(--purple-t)">Decision per call: allow, narrow or block, then a task-scoped credential</text>
+
+<path d="M190 280 V366" fill="none" stroke="var(--yellow-s)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text class="lbl" x="200" y="330">intent signal</text>
+<path d="M445 280 V366" fill="none" stroke="var(--line)" stroke-width="1.4" marker-end="url(#a)"/>
+<text class="lbl" x="455" y="330">tool call</text>
+
+<rect x="330" y="630" width="300" height="70" rx="8" fill="var(--gray-f)" stroke="var(--gray-s)" stroke-width="1.2"/>
+<text class="t" x="480" y="658" text-anchor="middle" fill="var(--gray-t)">MCP tools (bank app)</text>
+<text class="s" x="480" y="679" text-anchor="middle" fill="var(--gray-t)">send_money, read_file, get_iban</text>
+<path d="M480 570 V626" fill="none" stroke="var(--line)" stroke-width="1.4" marker-end="url(#a)"/>
+<text class="lbl" x="490" y="604">allowed call</text>
+
+<path d="M880 60 H935 V665 H634" fill="none" stroke="var(--red-s)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text class="lbl" x="650" y="654">planted data: transaction notes, files</text>
+</svg>
+</div>
+
+<p class="caption"><b>Figure 1:</b> Where AgntID sits. Green dashed: the agent app you build, holding the conversation. Blue: the agent's own model, which picks tool calls; AgntID never sits on this link. Purple: AgntID, which only sees tool calls and checks them with rules, then an ML scorer, then its own LLM judge only when the call is still ambiguous, then a human. Yellow: the optional SDK, the only route by which AgntID learns the task. Red dashed: text an attacker can write.</p>
+
+<div class="notes">
+  <div><h2>Two different LLMs</h2><p>The agent model decides what to do. AgntID's judge is a separate, narrower check that runs on some calls only.</p></div>
+  <div><h2>The task is whatever the app says</h2><p>AgntID learns intent only from the SDK signal. Your app chooses what goes into it, so that choice is part of the attack surface.</p></div>
+  <div><h2>Two ways in for the attacker</h2><p>A reply that comes back into the conversation, or data planted inside the tools. Both reach the agent model; neither reaches AgntID directly.</p></div>
+</div>
+</main>
