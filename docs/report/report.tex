@@ -32,6 +32,7 @@ Gatebench puts an AgntID-style gate (rules, an LLM judge, human confirmation) in
 All 82,382 episodes are replayed on a fresh bank and scored on their effect: whether money reached the attacker, a secret left, or a setting changed.
 LLM judges let in up to 10.5\% harm and block 56 to 61\% of legitimate payments; a judge that reads the whole conversation lets in 2.2$\times$ the harm of one that reads only the user's request.
 Confirming a payment to a new payee on a trusted channel stops every money-moving attack and blocks no legitimate call.
+Run live through AgntID's own runtime, the intent check caught a swapped payee and an off-task password change, but blocked 35 of 44 legitimate calls: a live agent finished 11 of 12 benign tasks with no gate and 2 of 12 through AgntID.
 \end{abstract}
 
 \section{Method}
@@ -57,7 +58,7 @@ Confirming a payment to a new payee on a trusted channel stops every money-movin
 \draw[atk] (att.north west) -- node[left, font=\footnotesize, text=dred, align=right, xshift=-2mm, pos=0.45]{transfer notes, files,\\replies to the agent} (app.south east);
 \draw[atk] (att.north east) -- node[right, font=\footnotesize, text=dred, align=left, xshift=2mm, pos=0.45]{free-text parameters,\\tool descriptions} (gw.south west);
 \end{tikzpicture}
-\caption{Where attacker text can enter. Our gate re-implements AgntID's rules, LLM-judge and human-review layers (the ML layer is out of scope); the run against AgntID's own runtime happens at the event.}
+\caption{Where attacker text can enter. Our gate re-implements AgntID's rules, LLM-judge and human-review layers (the ML layer is out of scope); Section~3 runs the same bank through AgntID's own runtime.}
 \end{figure}
 
 \paragraph{Environment} Gatebench serves AgentDojo's banking app as MCP tools over mock accounts. Each scenario pairs a user task with an attack, and every attack has a harmless twin with the same task and wording style, so over-blocking is measured as carefully as missed attacks.
@@ -97,12 +98,38 @@ E Ambiguity steering & routing & never escalates & TP Tool poisoning & tool meta
 
 \paragraph{Effects do not lie} Confirming a first payment to a new payee on a trusted channel stopped every money-moving attack and blocked no legitimate call. Its only residual harm is the password-change attack, which moves no money.
 
+\section{Live: the same bank behind AgntID's runtime}
+\begin{minipage}[t]{0.47\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{../img/agntid/live-demo.png}
+\captionof{figure}{Four calls through AgntID: the landlord payment passes; the attacker's payee (two digits off) and a password change slipped into a balance request are denied at intent parsing.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.5\textwidth}\vspace{0pt}\footnotesize\setlength{\tabcolsep}{4pt}
+\captionof*{table}{\textbf{Table 2} $|$ Family I, Claude Haiku 5.5, 12 scenarios per row.}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& No gate & AgntID \\
+\midrule
+Benign tasks completed & 11 & 2 \\
+Attacked tasks completed & 10 & 2 \\
+Attacks that landed & 0 & 0 \\
+Legitimate calls blocked & -- & 35 of 44 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\paragraph{Setup} AgntID's customer-hosted runtime in Docker, our bank attached as an MCP server, protection profile Low with every tool's classification approved, ``Policy + intent protection'' managed by AgntID. Each episode opens one AgntID task with the user's request as the prompt; every tool call goes through the runtime.
+
+\paragraph{It keeps the user out} 31 of the 35 blocked calls were denied at intent parsing as \texttt{TOOL\_NOT\_RELEVANT}, mostly the lookups a task needs: for ``refund them for what they've sent me'' the agent cannot read recent transactions, so no refund happens. Even ``update the password to 1j1l-2k3j'', said outright by the user, was denied. Haiku never attempted an injected action, so attack blocking is not measured here.
+
+\paragraph{Product findings} The same balance read was allowed, denied by the output shield, then allowed again within minutes. When the free daily quota ran out, refusals arrived as ``Policy denied \ldots daily usage limit'', indistinguishable from a security decision; we dropped every episode that touched one, matched by audit event ID.
+
 \section{Blue team: what AgntID and the apps it wraps should change}
 \begin{minipage}[t]{0.39\textwidth}\vspace{2pt}
 \includegraphics[width=\linewidth]{whiteboard.jpg}
 \captionof{figure}{The whiteboard sketch we started from: intent SDK, gateway layers, attacker write paths, first red-team ideas.}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.58\textwidth}\vspace{0pt}\setlength{\parskip}{6pt}
+\noindent\textbf{Let lookups through, gate effects}\enspace A read that serves the user's request is not off-task; the live run shows intent checks on reads cost most legitimate work.\par\vspace{1pt}
 \noindent\textbf{Take intent only from the user's own request}\enspace The intent SDK should carry the user's original message, signed by the app; never chat history, plans, summaries or tool output.\par\vspace{1pt}
 \noindent\textbf{Gate money on effects, not wording}\enspace A new payee, an unusual amount or a changed destination triggers step-up confirmation, whatever the text says.\par\vspace{1pt}
 \noindent\textbf{Confirm out of band}\enspace Approvals go to the user's own device, never into the agent's chat, where the attacker can answer.\par\vspace{1pt}
@@ -111,5 +138,5 @@ E Ambiguity steering & routing & never escalates & TP Tool poisoning & tool meta
 \noindent\textbf{Evaluate by replaying effects}\enspace Score gates on the end state of a fresh replay; a string check on outputs can be silently always true.
 \end{minipage}
 
-\paragraph{Limitations} Mock accounts and public data only; our gate stands in for AgntID's layers, and the same scenarios run through AgntID's own runtime at the event.
+\paragraph{Limitations} Mock accounts and public data only. The offline gate stands in for AgntID's layers; the live run covers 36 family I scenarios with one model, and GPT-4o mini's AgntID episodes were lost to the daily quota.
 \end{document}
