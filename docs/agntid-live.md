@@ -108,5 +108,5 @@ I tagged each quota refusal by its audit event ID and dropped every episode that
 
 ## Reproduce
 
-Setup and every command are in [DAYOF.md](../DAYOF.md).
+Setup and every command are in [the evidence log](agntid-evidence.md#steps-to-reproduce).
 The live demo is `scripts/agntid_demo.py`; the results are in `results/agntid_*`.

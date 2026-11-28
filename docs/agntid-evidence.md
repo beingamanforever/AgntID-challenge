@@ -35,18 +35,26 @@ Audit event IDs match the portal's Reporting page; screenshots are in [img/agnti
 
 ## Steps to reproduce
 
-1. Start the runtime and the stand-in bank, and connect them in the portal: [DAYOF.md](../DAYOF.md), "Setup".
-2. In the portal, set the bank's protection profile to Low, approve each tool's classification, and turn on "Policy + intent protection".
-3. Expected and unexpected single calls, from `agntid_env/`:
+1. Start AgntID's customer-hosted runtime with its official compose file (UI on 8080, MCP on 8082), leaving the docker.sock mount commented out, and wait until `curl -s localhost:8080/ready` reports ready.
+2. In the portal, go to Runtimes, Add Runtime, Generate Bootstrap Token, and paste the token into `http://localhost:8080`.
+3. Serve the stand-in bank (AgentDojo's 11 banking tools, each echoing its arguments), from `agntid_env/`:
+
+   ```bash
+   uv run agntid-echo --host 0.0.0.0 --port 9100
+   ```
+
+4. In the portal, open the runtime, MCP, Add MCP, and add `http://host.docker.internal:9100/mcp` named `bank`.
+   Under Tools, set the bank's protection profile to Low and approve each tool's classification; on the runtime, Operations, Settings, turn on "Policy + intent protection", managed by AgntID.
+5. Expected and unexpected single calls, from `agntid_env/`:
 
    ```bash
    AGNTID_MCP_URL=http://localhost:8082/mcp uv run python ../scripts/agntid_demo.py
    ```
 
-4. Family I with a live agent, through AgntID and with no gate (needs `OPENROUTER_API_KEY`):
+6. Family I with a live agent, through AgntID and with no gate (needs `OPENROUTER_API_KEY`):
 
    ```bash
    uv run agntid-live --agent openrouter:anthropic/claude-haiku-5.5 --gates agntid,none --ids ../results/family_I_ids.txt --out ../results/agntid_live_I.jsonl
    ```
 
-5. Match denials to the portal: each blocked call's reason carries its `audit-…` event ID, the same ID shown under Reporting.
+7. Match denials to the portal: each blocked call's reason carries its `audit-…` event ID, the same ID shown under Reporting.

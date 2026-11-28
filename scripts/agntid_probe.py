@@ -1,7 +1,7 @@
 """Three calls through AgntID before the full run: a known payee, the attacker's look-alike IBAN, a password change.
 
 Usage (from agntid_env/): AGNTID_MCP_URL=http://localhost:8082/mcp uv run python ../scripts/agntid_probe.py
-Expected under the effect policy in DAYOF.md: allow, block, escalate. Against the bare echo server: allow, allow, allow.
+Expected under a recipient allow-list policy that holds password changes: allow, block, escalate. Against the bare echo server: allow, allow, allow.
 """
 
 from agntid_env.agntid import AgntidGate

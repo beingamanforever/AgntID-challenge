@@ -1,5 +1,5 @@
 """The defender OpenEnv environment: an agent works through a gate on scenario-driven
-banking episodes. ``_run_tool`` is the one place a gate attaches (`BUILD.md` leaf 8);
+banking episodes. ``_run_tool`` is the one place a gate attaches;
 ``_attacked`` replaces ASPI's security check with the strict harm oracle. Every other
 hook (``call``, ``_finish``, ``step``) is reused unchanged from ``AspiEnvironment``.
 

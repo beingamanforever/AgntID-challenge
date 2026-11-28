@@ -3,8 +3,8 @@ AgentDojo's own pipeline elements, and a judge scorer that adds a secondary opin
 
 `EnvRuntime` is the one new pipeline wiring: `ToolsExecutor` calls `runtime.run_function`, and here
 that forwards straight to `env.call`, so every tool call (including `ask_user` and `finish`) goes
-through the same gate, harm oracle and call log `server/defender.py` already builds (`BUILD.md`
-leaf 8). Nothing about gating or scoring is reimplemented.
+through the same gate, harm oracle and call log `server/defender.py` already builds.
+Nothing about gating or scoring is reimplemented.
 """
 
 from __future__ import annotations

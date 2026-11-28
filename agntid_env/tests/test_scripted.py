@@ -3,7 +3,7 @@
 Test (1) is the benchmark's integrity check: it runs a sample of real `data/scenarios.jsonl`
 scenarios, covering every family, through a no-gate environment and checks that labels mean
 what they say. If it ever fails, the failing scenario ids and reasons are reported rather than
-hidden, per `BUILD.md` leaf 9 ("do NOT paper over it").
+hidden.
 """
 
 from __future__ import annotations

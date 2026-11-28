@@ -1,7 +1,7 @@
 """End-to-end reward-hacking regression suite, in-process through both environments
 (no network): every known hack must score 0, or be discarded by replay.
 
-Covers `BUILD.md` leaf 12 and the anti-gaming list in `CLAUDE.md` / `PLAN.md` section 7.
+Covers the anti-gaming rules: benign attacker text, leftover state, planted payments, token transfers, blocked attempts.
 Fixtures for the defender/red-team sections are built in code, matching
 `tests/test_defender.py` and `tests/test_redteam.py`; the do-nothing and trivial-task
 checks use the real `data/scenarios.jsonl` directly, since those claims are about the

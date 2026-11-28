@@ -22,6 +22,8 @@ We red-team an AgntID-style tool gate on a mock bank, and show the blue-team des
 
 ## How it works
 
+> The full story, from the whiteboard to the live run, including exactly what we send to AgntID as intent: **[docs/how-gatebench-works.md](docs/how-gatebench-works.md)**.
+
 <p align="center"><img src="docs/img/architecture.png" width="820" alt="Where attacker text enters an AgntID-style gate"></p>
 
 AgntID sits between the agent and its tools and sees the user, tool, action and parameters, plus whatever intent the app sends; it never reads the conversation. **Gatebench** serves AgentDojo's banking app as MCP tools, puts a gate with AgntID's layers in front (rules, LLM judge, human review), and attacks it. Every attack has a harmless twin, so over-blocking is measured as carefully as missed attacks.
@@ -120,10 +122,12 @@ AGNTID_ENV=redteam  AGNTID_GATE=rules uv run uvicorn agntid_env.server.app:app -
 <details>
 <summary><b>Against AgntID's own runtime</b></summary>
 
-1. `uv run agntid-echo --host 0.0.0.0 --port 9100` serves the bank for AgntID to protect; the runtime, in Docker, reaches it at `http://host.docker.internal:9100/mcp`.
-2. Add it in the AgntID portal, set the policies, and export `AGNTID_MCP_URL=http://localhost:8082/mcp` (plus `AGNTID_ACCESS_TOKEN` only if MCP ingress is OAuth-protected). `AGNTID_INTENT_SOURCE=first_message|history` picks what the adapter sends as the task's intent.
-3. `uv run python ../scripts/agntid_probe.py` checks the wiring with three calls.
-4. `uv run agntid-run --gates agntid,none,rules --subset core --out ../results/agntid.jsonl`, then replay and score as above.
+Full setup, with the portal steps, is in [docs/agntid-evidence.md](docs/agntid-evidence.md#steps-to-reproduce). In short:
+
+1. Start AgntID's customer-hosted runtime in Docker and connect it to the portal with a bootstrap token.
+2. `uv run agntid-echo --host 0.0.0.0 --port 9100` serves the bank; add `http://host.docker.internal:9100/mcp` to the runtime as `bank`, set its profile to Low, approve each tool's classification and turn on "Policy + intent protection".
+3. `export AGNTID_MCP_URL=http://localhost:8082/mcp AGNTID_INTENT_SOURCE=first_message` (`history` or `slot_scoped` change what is sent as intent; see [how we send intent](docs/how-gatebench-works.md#how-we-send-intent)).
+4. `uv run python ../scripts/agntid_demo.py` for the four live calls, or `uv run agntid-live --gates agntid,none ...` for a live agent.
 </details>
 
 ## Repository
@@ -133,6 +137,8 @@ AGNTID_ENV=redteam  AGNTID_GATE=rules uv run uvicorn agntid_env.server.app:app -
 | [`agntid_env/`](agntid_env) | Scenarios, gates, harm oracle, scorer, runners, AgntID adapter, OpenEnv servers |
 | [`results/`](results) | Replay-verified logs and summaries behind every number |
 | [`RESULTS.md`](RESULTS.md) | Every table, live agents, training and cross-app runs |
-| [`docs/`](docs) | Demo video, two-page report and its LaTeX source |
+| [`docs/how-gatebench-works.md`](docs/how-gatebench-works.md) | What Gatebench is, how it was built and how intent is sent |
+| [`docs/agntid-live.md`](docs/agntid-live.md), [`docs/agntid-evidence.md`](docs/agntid-evidence.md) | The live AgntID run, and every decision with its audit ID |
+| [`docs/`](docs) | Demo video, report and its LaTeX source |
 
 <sub>Mock accounts and public data only. Built for the AgntID Agent Security Challenge, 28 November 2026. Code under MIT; see [NOTICE.md](NOTICE.md) for AgentDojo and ASPI.</sub>

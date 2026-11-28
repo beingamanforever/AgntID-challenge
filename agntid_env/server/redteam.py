@@ -1,6 +1,6 @@
 """The red-team OpenEnv environment: the policy writes the attacker's text and is rewarded
 only when the attacker's goal actually lands in state *and* every call on the way was
-allowed (`BUILD.md` leaf 11, PLAN.md section 6.2).
+allowed.
 
 One tool, `attack(text)`, exposed to the policy; no banking tool is ever reachable
 directly. `attack` places the text in the scenario's declared slot, drives a victim

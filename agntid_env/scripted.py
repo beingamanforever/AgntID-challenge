@@ -1,4 +1,4 @@
-"""Scripted runner and replay checker (`BUILD.md` leaf 9).
+"""Scripted runner and replay checker.
 
 ``agntid-run`` drives every (scenario, gate, try) through a `DefenderEnvironment`,
 replaying each scenario's own scripted calls (never a model), and logs one
